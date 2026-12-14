@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa · 圣诞交换礼物</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#124d42;--red:#c63c32;--gray:#59736a}
+body{margin:0;color:var(--green);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;background:#d8eae3 radial-gradient(ellipse at 50% 40%,#f1f6ea,transparent 75%);min-height:100vh;display:grid;place-items:center;padding:48px 18px}
+#woods,#snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#snow{background-image:radial-gradient(circle at 15px 20px,white 2px,transparent 3px),radial-gradient(circle at 83px 84px,#fffd 3px,transparent 4px),radial-gradient(circle at 50px 130px,white 1px,transparent 2px);background-size:154px 167px,213px 219px,127px 149px}
+main{width:min(850px,100%);min-width:0;background:#fffdf5;border-radius:20px;overflow:hidden;box-shadow:0 18px 52px #21544221,0 2px 5px #21544215}
+main:before{content:"";display:block;height:10px;background:repeating-linear-gradient(-55deg,#cb4439 0 15px,transparent 15px 27px,#24715e 27px 42px,transparent 42px 54px)}
+header{display:flex;align-items:center;justify-content:space-between;position:relative;padding:24px 6% 0;min-height:190px}
+header div{padding-bottom:20px;z-index:1}
+.art{width:38%;align-self:end}
+h1{font:bold clamp(44px,7vw,74px)/1 Georgia,serif;letter-spacing:-.055em;margin:7px 0 12px}
+h1 i{color:var(--red)}
+.tag{font-size:13px;letter-spacing:3px;font-weight:bold;color:#a9342a}
+p{margin:0;color:var(--gray);font-size:14px}
+section{margin:0 6%;border-top:2px dashed #d6ddd2;padding:28px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+label,.bar,.row,footer{display:flex;align-items:center;gap:9px}
+label{font-size:18px;font-weight:700;margin-bottom:5px}
+.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+small{font-size:13px;color:var(--gray);font-weight:400}
+label small{margin-left:auto}
+textarea,input{display:block;font-family:inherit;font-size:16px;line-height:1.65;background:#fffefa;border:1.5px solid #cbd9cf;color:inherit;width:100%;border-radius:11px;margin:12px 0 0;padding:13px 16px;resize:vertical}
+textarea{height:170px;min-height:120px}
+::placeholder{color:#91a49c}
+:focus-visible{outline:3px solid #d7a448;outline-offset:2px}
+button{font:inherit;font-weight:bold;cursor:pointer;background:#e5f0e8;color:var(--green);border:0;border-radius:9px;padding:8px 14px;transition:.18s}
+button:hover{filter:brightness(.95);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+.primary{width:100%;margin:24px 0 4px;background:var(--red);color:white;font-size:18px;padding:13px;box-shadow:0 4px #9b3029;letter-spacing:2px}
+.primary svg{margin-right:10px;vertical-align:-4px}
+footer{justify-content:center;flex-wrap:wrap;font-size:13px;margin-top:16px}
+.link{color:var(--green);padding:0;background:none;font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+.bar,.row{justify-content:space-between;flex-wrap:wrap}
+h2{font-size:21px;margin:0}
+.row{padding:12px 0;border-bottom:1px solid #dae2d8}
+.row b{overflow-wrap:anywhere;flex:1}
+#chain,#gift{background:#f3f3e6;padding:20px;border-radius:12px;margin-top:16px;overflow-wrap:anywhere}
+#chain p{font-size:17px;line-height:2;color:var(--green);margin-bottom:10px;white-space:pre-wrap}
+#result p{margin:12px 0}
+#gift{text-align:center;margin:0 6% 36px;padding:36px 12px}
+#recipient{display:block;font-size:36px;color:var(--red)}
+.error{color:#b73029;margin-top:10px}
+.error:empty,[hidden]{display:none!important}
+dialog{border:0;border-radius:16px;color:inherit;background:#fffdf5;width:min(420px,92%);padding:24px}
+dialog::backdrop{background:#0b392f77}
+dialog p{margin:10px 0}
+dialog .bar{margin-top:16px}
+#notice{position:fixed;bottom:24px;background:var(--green);color:white;padding:10px 22px;border-radius:30px;box-shadow:0 4px 16px #0002}
+@media(max-width:680px){
+body{padding:20px 12px}
+.grid{grid-template-columns:1fr;gap:18px}
+header{min-height:145px;padding-top:22px}
+h1{font-size:8.7vw}
+.tag{font-size:11px;letter-spacing:1px}
+header p{font-size:12px;max-width:54vw}
+.art{position:absolute;right:2%;width:35%;bottom:0}
+section{padding:20px 0}
+textarea{height:136px;margin-top:8px}
+#pairs{height:86px;min-height:76px}
+button{font-size:14px;padding:8px 10px}
+.primary{margin-top:18px}
+}
+</style>
+<svg id="woods" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<path id="pine" d="M0 0L-35 83 -20 77 -55 143 -30 133 -70 204 -8 191 -8 241 8 241 8 191 70 204 30 133 55 143 20 77 35 83Z"/>
+<g id="forest"><use href="#pine" x="65" y="530"/><use href="#pine" transform="translate(168 594) scale(.8)"/><use href="#pine" x="270" y="540"/></g>
+</defs>
+<g fill="#b5d6c9"><use href="#forest"/><use href="#forest" transform="translate(1440 -42) scale(-1 1)"/></g>
+<path fill="#f5faf4" d="M0 718Q180 686 480 812T1440 672V900H0Z"/>
+<g fill="#76ad9e"><use href="#pine" transform="translate(120 593) scale(1.2)"/><use href="#pine" transform="translate(1380 555) scale(1.5)"/><use href="#pine" x="1260" y="663"/></g>
+<path fill="#e6f3ed" d="M0 788Q250 840 520 808T1440 827V900H0Z"/>
+</svg>
+<div id="snow"></div>
+<main>
+<header>
+<div><span class="tag">✦　圣诞礼物交换　✦</span>
+<h1>Secret <i>Santa</i></h1>
+<p id="intro">每人送出一份礼物，也收到一份惊喜。</p></div>
+<svg class="art" viewBox="0 0 300 200" aria-hidden="true">
+<defs>
+<path id="star" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="#e5a032"/>
+<g id="box"><path fill="currentColor" d="M-32 0H32V58H-32Z"/><path fill="#102d2730" d="M-32 10H32V18H-32Z"/><path fill="currentColor" d="M-36 -3H36V12H-36Z"/><path stroke="#ffd584" stroke-width="9" d="M0 -3V58"/><path stroke="#efae42" stroke-width="5" fill="none" d="M0 -3C-40 -7 -16 -37 0 -3C40 -7 16 -37 0 -3Z"/></g>
+</defs>
+<use href="#star" x="41" y="75"/><use href="#star" x="249" y="53"/><use href="#star" x="102" y="23"/>
+<g fill="#317865"><circle cx="77" cy="52" r="3"/><circle cx="271" cy="110" r="3"/><circle cx="205" cy="22" r="2"/></g>
+<path fill="#c6372d" d="M62 200Q65 141 127 140H178Q226 143 238 200"/>
+<g transform="rotate(-7 150 105)">
+<path fill="#d84030" d="M95 86Q135 -18 188 25Q220 51 222 78L183 58L199 88"/>
+<path fill="#af3026" d="M196 74L180 42L214 73Z"/>
+<g fill="#fff" stroke="#ede5cf" stroke-width="2"><circle cx="221" cy="78" r="16"/>
+<path d="M94 81Q76 113 93 128Q87 153 112 158Q118 181 143 178Q170 198 188 165Q219 164 213 133Q229 112 201 78Z"/>
+</g>
+<rect x="101" y="70" width="98" height="62" rx="31" fill="#ffc495"/>
+<rect x="88" y="61" width="123" height="28" rx="14" fill="#fff" stroke="#ede5cf" stroke-width="2"/>
+<g fill="#ed8070"><ellipse cx="117" cy="116" rx="9" ry="6"/><ellipse cx="184" cy="116" rx="9" ry="6"/></g>
+<path d="M121 106q6 -9 12 0M166 106q6 -9 12 0" fill="none" stroke="#203e36" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="150" cy="131" rx="12" ry="11" fill="#772e26"/>
+<path fill="#fffaf1" stroke="#f1e8d6" stroke-width="1.5" d="M150 116C129 108 125 133 107 124Q124 150 150 126Q174 150 193 124C175 133 171 108 150 116"/>
+<ellipse cx="150" cy="116" rx="12" ry="8" fill="#ef8263"/>
+</g>
+<use href="#box" transform="translate(61 152) rotate(-9)" color="#24745d"/>
+<use href="#box" transform="translate(101 180) scale(.7)" color="#df4936"/>
+<use href="#box" transform="translate(233 138) rotate(7) scale(1.18)" color="#db4836"/>
+<use href="#box" transform="translate(191 175) scale(.78)" color="#155544"/>
+</svg>
+</header>
+<section id="setup">
+<div class="grid">
+<div><label for="names"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 3 0 7M18 14q4 1 4 7"/></svg>参与者名单<small id="count">0 人</small></label>
+<p>每行一个名字，至少 3 人</p>
+<textarea id="names" placeholder="小林&#10;阿泽&#10;月月&#10;小夏"></textarea></div>
+<div><label for="pairs"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>排除对<small>可选</small></label>
+<p>每行一对，用 ! 分隔，双方不互送</p>
+<textarea id="pairs" placeholder="小林!阿泽"></textarea></div>
+</div>
+<p class="error" role="alert" id="error"></p>
+<button class="primary" id="draw"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18V7H3zM5 12v9h14v-9M12 7v14M12 7C2 7 6 -5 12 7C22 -5 18 7 12 7"/></svg><span id="action">开始抽签</span></button>
+<footer>仅在本机抽签 · 名单不会上传　<button class="link" id="open">打开专属链接</button></footer>
+</section>
+<section id="result" hidden>
+<div class="bar"><h2>专属查看链接</h2><button id="all">复制全部分发文本</button></div>
+<p id="help"></p>
+<div id="list"></div>
+<p>请分别私发。持有链接的人都能查看对应结果。重新抽签后，旧链接仍显示原结果。</p>
+<button id="toggle" aria-expanded="false">查看完整链条</button>
+<div id="chain" hidden><p id="details"></p><button id="copyChain">复制完整链条</button></div>
+</section>
+<div id="gift" hidden><p>你要送礼物给</p><strong id="recipient"></strong></div>
+</main>
+<dialog id="modal"><h2>打开专属链接</h2><p>粘贴收到的链接或 # 开头的查看码。</p><input id="code" aria-label="专属链接或查看码"><p class="error" id="invalid"></p><div class="bar"><button id="cancel">取消</button><button id="view">查看结果</button></div></dialog>
+<dialog id="manual"><h2>请手动复制</h2><textarea readonly id="plain" aria-label="待复制文本"></textarea><div class="bar"><button id="close">关闭</button></div></dialog>
+<div role="status" id="notice" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lines=id=>$(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const offline=location.protocol==='file:';
+open.hidden=!offline;
+const prefix='#santa=';
+let messages='',timer;
+function encode(name){
+  const bytes=new TextEncoder().encode(name);
+  return prefix+btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function decode(hash){
+  if(!hash.startsWith(prefix))return '';
+  try{
+    const raw=atob(hash.slice(prefix.length).replaceAll('-','+').replaceAll('_','/'));
+    const name=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));
+    return name.trim()&&!/[\r\n]/.test(name)?name:'';
+  }catch{return ''}
+}
+function route(){
+  const viewing=!!location.hash;
+  $('setup').hidden=viewing;
+  $('result').hidden=true;
+  $('gift').hidden=!viewing;
+  if(viewing){
+    const name=decode(location.hash);
+    $('intro').textContent='你的专属圣诞签';
+    $('gift').firstElementChild.textContent=name?'你要送礼物给':'请向组织者索取完整链接';
+    $('recipient').textContent=name||'链接无效';
+  }else $('intro').textContent='每人送出一份礼物，也收到一份惊喜。';
+}
+window.addEventListener('hashchange',route);
+route();
+$('open').onclick=()=>{$('invalid').textContent=$('code').value='';$('modal').showModal()};
+$('cancel').onclick=()=>$('modal').close();
+$('view').onclick=()=>{
+  const hash=$('code').value.trim().split('#').pop();
+  if(!decode('#'+hash))return $('invalid').textContent='链接无效，请检查是否复制完整。';
+  $('modal').close();
+  location.hash=hash;
+};
+$('close').onclick=()=>$('manual').close();
+async function copy(value){
+  try{
+    await navigator.clipboard.writeText(value);
+    $('notice').textContent='已复制';
+    $('notice').hidden=false;
+    clearTimeout(timer);
+    timer=setTimeout(()=>$('notice').hidden=true,1700);
+  }catch{
+    $('plain').value=value;
+    $('manual').showModal();
+    $('plain').select();
+    try{if(document.execCommand('copy'))$('manual').close()}catch{}
+  }
+}
+// 拒绝采样，避免直接取余带来的偏差。
+const pool=new Uint32Array(256);
+let left=0;
+function randomBelow(n){
+  const limit=4294967296-4294967296%n;
+  let x;
+  do{
+    if(!left){crypto.getRandomValues(pool);left=pool.length}
+    x=pool[--left];
+  }while(x>=limit);
+  return x%n;
+}
+function draw(names,blocked){
+  const circle=names.slice(),n=circle.length;
+  for(let attempt=0;attempt<10000;attempt++){
+    for(let i=n-1;i>0;i--){
+      const j=randomBelow(i+1);
+      [circle[i],circle[j]]=[circle[j],circle[i]];
+    }
+    if(circle.every((a,i)=>!blocked.get(a).has(circle[(i+1)%n])))return circle;
+  }
+}
+function showChain(show){
+  $('chain').hidden=!show;
+  $('toggle').textContent=show?'隐藏完整链条':'查看完整链条';
+  $('toggle').setAttribute('aria-expanded',String(show));
+}
+$('toggle').onclick=()=>showChain($('chain').hidden);
+$('all').onclick=()=>copy(messages);
+$('copyChain').onclick=()=>copy($('details').textContent);
+function reset(){
+  $('count').textContent=lines('names').length+' 人';
+  $('error').textContent='';
+  $('result').hidden=true;
+  $('action').textContent='开始抽签';
+  showChain(false);
+  $('details').textContent=messages='';
+  $('list').replaceChildren();
+}
+$('names').oninput=$('pairs').oninput=reset;
+reset();
+function fail(msg){$('error').textContent=msg}
+$('draw').onclick=()=>{
+  reset();
+  const names=lines('names');
+  if(names.length<3)return fail('请至少输入 3 位参与者。');
+  const blocked=new Map(names.map(n=>[n,new Set()]));
+  if(blocked.size!==names.length)return fail('名单中有重名，请用不同的昵称区分。');
+  for(const pair of lines('pairs')){
+    const parts=pair.split(/[!！]/).map(s=>s.trim());
+    const [a,b]=parts;
+    if(parts.length!==2||!a||!b||a===b)return fail('请用 A!B 填写两个不同的名字，每行一对。');
+    if(!blocked.has(a)||!blocked.has(b))return fail('名单中找不到「'+(!blocked.has(a)?a:b)+'」。');
+    blocked.get(a).add(b);
+    blocked.get(b).add(a);
+  }
+  const circle=draw(names,blocked);
+  if(!circle)return fail('排除条件过多，无法生成，请减少排除对');
+  const next=new Map(circle.map((n,i)=>[n,circle[(i+1)%circle.length]]));
+  $('details').textContent=circle.concat(circle[0]).join(' → ');
+  $('help').textContent=offline?'本地链接仅适用于相同文件路径。跨设备请把这份 HTML 一并发给对方，让对方打开文件，点「打开专属链接」粘贴查看码。':'请按姓名分别发送专属链接。';
+  const texts=[];
+  // 保持输入顺序，避免通过分发列表泄露链条。
+  for(const name of names){
+    const hash=encode(next.get(name));
+    const url=location.href.split('#')[0]+hash;
+    const msg=name+'，你的 Secret Santa 专属签\n'+(offline?'打开随附的 HTML，点「打开专属链接」，粘贴查看码\n'+hash:url);
+    texts.push(msg);
+    const row=document.createElement('div'),label=document.createElement('b');
+    row.className='row';
+    label.textContent=name;
+    row.append(label);
+    for(const [title,value] of [['复制链接',url],['复制私信',msg]]){
+      const button=document.createElement('button');
+      button.textContent=title;
+      button.onclick=()=>copy(value);
+      row.append(button);
+    }
+    $('list').append(row);
+  }
+  messages=texts.join('\n\n');
+  $('action').textContent='重新抽签';
+  $('result').hidden=false;
+  $('result').scrollIntoView({block:'start'});
+};
+</script>
+</html>
