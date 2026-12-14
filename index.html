@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Secret Santa · 圣诞交换礼物</title>
+<script>if(!location.hash.startsWith("#santa="))location.replace("https://santa-once-ev12.blithebrine256.chatgpt.site/santa"+location.hash)</script><title>Secret Santa · 圣诞交换礼物</title>
 <style>
 *{box-sizing:border-box}
 :root{--green:#124d42;--red:#c63c32;--gray:#59736a}
@@ -164,7 +164,7 @@ function route(){
   $('gift').hidden=!viewing;
   if(viewing){
     const name=decode(location.hash);
-    $('intro').textContent='你的专属圣诞签';
+    $('intro').textContent='旧版专属签 · 可重复查看';
     $('gift').firstElementChild.textContent=name?'你要送礼物给':'请向组织者索取完整链接';
     $('recipient').textContent=name||'链接无效';
   }else $('intro').textContent='每人送出一份礼物，也收到一份惊喜。';
@@ -281,3 +281,4 @@ $('draw').onclick=()=>{
 };
 </script>
 </html>
+
